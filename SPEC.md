@@ -1,0 +1,103 @@
+# Plugin Manifest Specification
+
+Version 1.0.0
+
+A plugin manifest is a JSON document, served over HTTPS, that states the
+current released versions of a vendor's audio plugins. Consumers (plugin
+managers, update checkers) poll it periodically and compare it against
+what a user has installed.
+
+The words MUST, SHOULD, and MAY are used in the RFC 2119 sense.
+
+## 1. Document shapes
+
+A manifest is one of:
+
+- a **vendor object** (single-vendor manifest), or
+- an **array of vendor objects** (multi-vendor aggregator manifest, for
+  distributors serving several brands from one endpoint).
+
+Consumers reading an aggregator select the vendor object whose `vendor`
+field matches the brand they are looking up, compared case-insensitively
+after trimming whitespace.
+
+## 2. Vendor object
+
+| Field     | Type   | Required | Meaning |
+|-----------|--------|----------|---------|
+| `vendor`  | string | yes      | The vendor's display name, e.g. `"Example Audio"`. In aggregator manifests this is the lookup key, so it must be stable. |
+| `plugins` | array  | yes      | One entry per product (see section 3). May be empty only if the vendor currently ships nothing. |
+| `updated` | string | no       | ISO 8601 timestamp of the last time this document changed, e.g. `"2026-07-11T12:00:00Z"`. Informational. |
+
+Unknown fields MUST be ignored by consumers.
+
+## 3. Plugin entry
+
+| Field               | Type    | Required | Meaning |
+|---------------------|---------|----------|---------|
+| `name`              | string  | yes      | Product name as users know it, e.g. `"SuperVerb"`. SHOULD match the product's installed bundle name on disk as closely as possible; that is what consumers pair against. Must be non-empty. |
+| `version`           | string  | yes      | The current released version, e.g. `"2.4.1"`. This is vendor-authored truth: publish exactly the version string your installers stamp into the product (on macOS, `CFBundleShortVersionString`). Must be non-empty. |
+| `platform`          | string  | no       | Which OS this entry describes: `"mac"`, `"windows"`, or `"all"`. Defaults to `"mac"` when omitted. Publish one entry per platform when versions differ; consumers filter to their own platform. (`"macos"` is accepted as an alias of `"mac"`.) |
+| `download_url`      | string  | no       | Where a user goes to get the update: your product or downloads page. Strongly recommended; without it, consumers fall back to a generic vendor link. |
+| `release_notes_url` | string  | no       | A page describing what changed in this version. |
+| `release_notes`     | string  | no       | Short inline prose about the release. Keep it to a sentence or two; link `release_notes_url` for the full changelog. |
+| `is_paid_upgrade`   | boolean | no       | `true` when moving to this version from the previous major is a paid purchase rather than a free update. Defaults to `false`. Consumers use this to label the update honestly instead of implying a free download. |
+
+Unknown fields MUST be ignored by consumers. The reference
+implementation also accepts `url` and `downloadPage` as legacy aliases
+for `download_url`; new manifests SHOULD use `download_url`.
+
+### 3.1 Version strings
+
+- Publish the string your installer actually stamps into the shipped
+  product, not a marketing name. If the About box says `2.4.1` and the
+  bundle metadata says `2.4.1`, publish `2.4.1`. Mismatches between the
+  manifest and on-disk metadata are the single biggest source of wrong
+  update flags.
+- Dotted-numeric versions (`1.2`, `1.2.3`, `1.2.3.4`) compare most
+  reliably. Suffixes and prefixes (`v2.1`, `2.1 beta`) are legal but
+  make comparisons vendor-specific; avoid them if you can.
+- Never reuse a version string for changed binaries.
+
+### 3.2 Product naming
+
+- One entry per installable product. Suites MAY be listed as their
+  individual products, their bundle, or both, but each listed `name`
+  should correspond to something that exists on the user's disk.
+- If your installer writes a differently-named bundle than your product
+  page uses (brand prefixes, format suffixes, edition tags), prefer the
+  on-disk name in `name`.
+
+## 4. Serving requirements
+
+- The manifest MUST be reachable by a plain unauthenticated HTTPS GET.
+- The URL SHOULD be stable for years; consumers store it. The
+  conventional location is `https://yourdomain.com/pluginhub.json`, but
+  any stable URL is fine.
+- Respond with the JSON body directly (no HTML wrapper, no redirect
+  chains to other hosts if avoidable). A `Content-Type` of
+  `application/json` is preferred; consumers are lenient.
+- Ordinary HTTP caching is fine and encouraged. Consumers poll on the
+  order of hours, not seconds; a manifest served from a CDN or static
+  host is ideal.
+- Update the document on release day. A manifest that lags your releases
+  tells users they are current when they are not.
+
+## 5. Consumer requirements
+
+- Filter plugin entries to your own platform, treating missing
+  `platform` as `"mac"` and `"all"` as matching every platform.
+- Skip entries missing `name` or `version` rather than failing the
+  whole document.
+- Ignore unknown fields at every level.
+- Treat the manifest as authoritative for version truth; do not
+  second-guess vendor-published versions with heuristics.
+- Identify yourself with a meaningful User-Agent, and poll politely.
+
+## 6. Extending the spec
+
+Propose new fields via issue or pull request. Additions ship as optional
+fields in minor versions; anything that changes the meaning of an
+existing field requires a major version. Vendors MAY include private
+extension fields at any time (consumers ignore them); prefixing them
+with `x_` avoids collisions with future spec fields.

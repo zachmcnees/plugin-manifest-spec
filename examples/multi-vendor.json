@@ -1,0 +1,27 @@
+[
+  {
+    "vendor": "Example Audio",
+    "plugins": [
+      {
+        "name": "SuperVerb",
+        "version": "2.4.1",
+        "download_url": "https://store.exampleplatform.com/example-audio/superverb"
+      }
+    ]
+  },
+  {
+    "vendor": "Another Brand",
+    "plugins": [
+      {
+        "name": "Tape Age",
+        "version": "1.7.0",
+        "download_url": "https://store.exampleplatform.com/another-brand/tape-age"
+      },
+      {
+        "name": "Glue Bus",
+        "version": "1.2.3",
+        "download_url": "https://store.exampleplatform.com/another-brand/glue-bus"
+      }
+    ]
+  }
+]

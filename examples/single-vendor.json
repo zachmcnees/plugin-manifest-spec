@@ -1,0 +1,28 @@
+{
+  "vendor": "Example Audio",
+  "updated": "2026-07-11T12:00:00Z",
+  "plugins": [
+    {
+      "name": "SuperVerb",
+      "version": "2.4.1",
+      "platform": "all",
+      "download_url": "https://www.exampleaudio.com/superverb",
+      "release_notes_url": "https://www.exampleaudio.com/superverb/changelog",
+      "release_notes": "Fixes preset browser crash on macOS 26."
+    },
+    {
+      "name": "SuperComp",
+      "version": "3.0.0",
+      "platform": "mac",
+      "download_url": "https://www.exampleaudio.com/supercomp",
+      "is_paid_upgrade": true,
+      "release_notes": "Major release; upgrade pricing for v2 owners."
+    },
+    {
+      "name": "SuperComp",
+      "version": "2.9.4",
+      "platform": "windows",
+      "download_url": "https://www.exampleaudio.com/supercomp"
+    }
+  ]
+}
