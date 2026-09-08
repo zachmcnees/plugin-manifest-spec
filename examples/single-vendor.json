@@ -16,7 +16,13 @@
       "platform": "mac",
       "download_url": "https://www.exampleaudio.com/supercomp",
       "is_paid_upgrade": true,
-      "release_notes": "Major release; upgrade pricing for v2 owners."
+      "release_notes": "Major release; upgrade pricing for v2 owners.",
+      "lines": {
+        "2": {
+          "version": "2.9.2",
+          "download_url": "https://cdn.example.com/SuperComp_2.9.2_mac.dmg"
+        }
+      }
     },
     {
       "name": "SuperComp",

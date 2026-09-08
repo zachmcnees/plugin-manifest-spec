@@ -4,10 +4,14 @@
   "title": "Plugin Manifest",
   "description": "Vendor-hosted JSON stating the current released versions of audio plugins. Spec: https://github.com/zachmcnees/plugin-manifest-spec",
   "oneOf": [
-    { "$ref": "#/definitions/vendorObject" },
+    {
+      "$ref": "#/definitions/vendorObject"
+    },
     {
       "type": "array",
-      "items": { "$ref": "#/definitions/vendorObject" },
+      "items": {
+        "$ref": "#/definitions/vendorObject"
+      },
       "minItems": 1,
       "description": "Multi-vendor aggregator manifest"
     }
@@ -15,7 +19,10 @@
   "definitions": {
     "vendorObject": {
       "type": "object",
-      "required": ["vendor", "plugins"],
+      "required": [
+        "vendor",
+        "plugins"
+      ],
       "properties": {
         "vendor": {
           "type": "string",
@@ -28,14 +35,19 @@
         },
         "plugins": {
           "type": "array",
-          "items": { "$ref": "#/definitions/pluginEntry" }
+          "items": {
+            "$ref": "#/definitions/pluginEntry"
+          }
         }
       },
       "additionalProperties": true
     },
     "pluginEntry": {
       "type": "object",
-      "required": ["name", "version"],
+      "required": [
+        "name",
+        "version"
+      ],
       "properties": {
         "name": {
           "type": "string",
@@ -49,7 +61,12 @@
         },
         "platform": {
           "type": "string",
-          "enum": ["mac", "macos", "windows", "all"],
+          "enum": [
+            "mac",
+            "macos",
+            "windows",
+            "all"
+          ],
           "description": "OS this entry describes; defaults to mac when omitted"
         },
         "download_url": {
@@ -67,6 +84,41 @@
         "is_paid_upgrade": {
           "type": "boolean",
           "description": "True when reaching this version from the previous major is a paid purchase"
+        },
+        "lines": {
+          "type": "object",
+          "description": "Older product generations still in customers' hands, keyed by the generation (a major, or a longer prefix such as \"2.10\"). Each value is that generation's last released version, or an object with version and optional download links. Consumers treat an install on a generation's last version as up to date and present the current version as an upgrade.",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "download_url": {
+                    "type": "string"
+                  },
+                  "windows_download_url": {
+                    "type": "string"
+                  },
+                  "paid_upgrade": {
+                    "type": "boolean",
+                    "description": "False when moving from this generation to the current one is free. Defaults to true."
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": true
+              }
+            ]
+          }
         }
       },
       "additionalProperties": true

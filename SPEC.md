@@ -42,6 +42,7 @@ Unknown fields MUST be ignored by consumers.
 | `release_notes_url` | string  | no       | A page describing what changed in this version. |
 | `release_notes`     | string  | no       | Short inline prose about the release. Keep it to a sentence or two; link `release_notes_url` for the full changelog. |
 | `is_paid_upgrade`   | boolean | no       | `true` when moving to this version from the previous major is a paid purchase rather than a free update. Defaults to `false`. Consumers use this to label the update honestly instead of implying a free download. |
+| `lines`             | object  | no       | Older product generations you still support or that customers still run, keyed by generation (`"7"`, or a longer prefix like `"2.10"`). Each value is that generation's last released version (`"7.2.8"`) or an object with `version` and optional `download_url` / `windows_download_url` / `paid_upgrade`. See section 3.3. |
 
 Unknown fields MUST be ignored by consumers. The reference
 implementation also accepts `url` and `downloadPage` as legacy aliases
@@ -67,6 +68,39 @@ for `download_url`; new manifests SHOULD use `download_url`.
 - If your installer writes a differently-named bundle than your product
   page uses (brand prefixes, format suffixes, edition tags), prefer the
   on-disk name in `name`.
+
+### 3.3 Older generations (`lines`)
+
+Many products live on as an older generation after a paid major release: a
+user who owns version 7 and sits on its final build is fully up to date on
+what they bought, and the version 8 entry is an upgrade to consider, not a
+missing update. Without that information a consumer can only compare 7.2.8
+against 8.2.7 and nag.
+
+`lines` fixes this with one object per plugin entry:
+
+```json
+{
+  "name": "SuperVerb",
+  "version": "8.2.7",
+  "download_url": "https://example.com/superverb/",
+  "lines": {
+    "7": { "version": "7.2.8", "download_url": "https://cdn.example.com/SuperVerb_7.2.8_mac.dmg" }
+  }
+}
+```
+
+The short form `"lines": { "7": "7.2.8" }` is equivalent without links. The
+current generation is implied by `version`; you do not need to repeat it.
+Keys are the generation prefix a consumer should match installed versions
+against: usually the major, or a longer prefix such as `"2.10"` when a paid
+boundary falls inside a major. Moving between generations is a paid upgrade
+unless the entry says `"paid_upgrade": false`.
+
+Consumers MUST compare an installed version against its own generation's
+last version, treat a match as up to date, and present the current `version`
+as a separate upgrade. A generation's `download_url` SHOULD point to that
+generation's last installer when you still host it.
 
 ## 4. Serving requirements
 

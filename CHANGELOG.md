@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 (2026-09-08)
+
+- New optional plugin field `lines`: the last released version of each older
+  generation still in customers' hands (short form `"7": "7.2.8"`, or an
+  object with `version` and optional `download_url`, `windows_download_url`,
+  `paid_upgrade`). Consumers compare an install against its own generation
+  and present the current version as a separate, paid-by-default upgrade.
+- Schema and the single-vendor example updated. No change for existing
+  manifests; `lines` is additive.
+
 ## 1.0.0 (2026-07-11)
 
 Initial public release of the spec.
