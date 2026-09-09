@@ -7,6 +7,11 @@ update is available, straight from you, with no scraping and no guesswork.
 You host one small JSON file on your own site. That's the whole
 integration.
 
+A `download_url` that points at a web page keeps every update visit on
+your site; only a URL that points at the installer file itself allows a
+tool to download it directly. Website-only is the default, and the
+choice is yours per product (see [SPEC.md, section 3.4](SPEC.md#34-website-only-or-in-app-download-download_url)).
+
 ```json
 {
   "vendor": "Example Audio",

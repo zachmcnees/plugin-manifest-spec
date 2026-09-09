@@ -38,7 +38,7 @@ Unknown fields MUST be ignored by consumers.
 | `name`              | string  | yes      | Product name as users know it, e.g. `"SuperVerb"`. SHOULD match the product's installed bundle name on disk as closely as possible; that is what consumers pair against. Must be non-empty. |
 | `version`           | string  | yes      | The current released version, e.g. `"2.4.1"`. This is vendor-authored truth: publish exactly the version string your installers stamp into the product (on macOS, `CFBundleShortVersionString`). Must be non-empty. |
 | `platform`          | string  | no       | Which OS this entry describes: `"mac"`, `"windows"`, or `"all"`. Defaults to `"mac"` when omitted. Publish one entry per platform when versions differ; consumers filter to their own platform. (`"macos"` is accepted as an alias of `"mac"`.) |
-| `download_url`      | string  | no       | Where a user goes to get the update: your product or downloads page. Strongly recommended; without it, consumers fall back to a generic vendor link. |
+| `download_url`      | string  | no       | Where a user goes to get the update. A web page (your product or downloads page) keeps the user on your site: consumers show it as a link and never fetch anything. A direct installer file (`.dmg`, `.pkg`, `.zip`, `.exe`) additionally allows in-app download of that file. Strongly recommended either way; without it, consumers fall back to a generic vendor link. See section 3.4. |
 | `release_notes_url` | string  | no       | A page describing what changed in this version. |
 | `release_notes`     | string  | no       | Short inline prose about the release. Keep it to a sentence or two; link `release_notes_url` for the full changelog. |
 | `is_paid_upgrade`   | boolean | no       | `true` when moving to this version from the previous major is a paid purchase rather than a free update. Defaults to `false`. Consumers use this to label the update honestly instead of implying a free download. |
@@ -99,8 +99,54 @@ unless the entry says `"paid_upgrade": false`.
 
 Consumers MUST compare an installed version against its own generation's
 last version, treat a match as up to date, and present the current `version`
-as a separate upgrade. A generation's `download_url` SHOULD point to that
+as a separate upgrade. A generation's `download_url` follows section 3.4: a
+page keeps it website-only, a file allows in-app download of that
 generation's last installer when you still host it.
+
+### 3.4 Website only, or in-app download (`download_url`)
+
+`download_url` does two different jobs depending on what it points at,
+and the choice is entirely the vendor's:
+
+- **A web page** (the default, and what every example in this document
+  uses). Consumers present it as a link, for example a "Website" button
+  on the product. The user lands on your page and downloads from there.
+  Nothing is fetched by the consumer. Choose this when you want update
+  traffic to arrive on your site.
+- **An installer file**: a URL that returns the `.dmg`, `.pkg`, `.zip`
+  or `.exe` itself, reachable without a login. Consumers MAY offer to
+  download that file directly, from your server to the user's machine,
+  and hand it to the operating system's installer unchanged. A stable
+  URL that redirects to the current file is acceptable. Choose this
+  when you are happy for the update to happen without a page visit.
+
+Consumers MUST treat any `download_url` that is not an installer file as
+a page link, never download it, and never guess an installer location
+from it. There is no separate opt-out flag: a page URL is the opt-out.
+
+Both shapes, side by side:
+
+```json
+{
+  "name": "SuperVerb",
+  "version": "2.4.1",
+  "download_url": "https://www.exampleaudio.com/superverb"
+}
+```
+
+```json
+{
+  "name": "SuperVerb",
+  "version": "2.4.1",
+  "platform": "mac",
+  "download_url": "https://downloads.exampleaudio.com/SuperVerb_2.4.1_macOS.dmg"
+}
+```
+
+The first keeps SuperVerb website-only. The second allows in-app
+download of the macOS installer; publish a second entry with
+`"platform": "windows"` when the Windows file differs. The same rule
+applies to the `download_url` inside a `lines` entry.
 
 ## 4. Serving requirements
 

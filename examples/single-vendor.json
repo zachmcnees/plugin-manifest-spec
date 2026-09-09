@@ -29,6 +29,13 @@
       "version": "2.9.4",
       "platform": "windows",
       "download_url": "https://www.exampleaudio.com/supercomp"
+    },
+    {
+      "name": "SuperGate",
+      "version": "1.3.0",
+      "platform": "mac",
+      "download_url": "https://downloads.exampleaudio.com/SuperGate_1.3.0_macOS.dmg",
+      "release_notes": "Installer-file download_url: consumers may download this file directly. The entries above use page URLs and stay website-only."
     }
   ]
 }

@@ -71,7 +71,7 @@
         },
         "download_url": {
           "type": "string",
-          "description": "Product or downloads page for getting the update"
+          "description": "Where a user gets the update. A web page keeps the product website-only (consumers show a link, never fetch). A direct installer file (.dmg, .pkg, .zip, .exe) additionally allows in-app download. See SPEC.md section 3.4."
         },
         "release_notes_url": {
           "type": "string",

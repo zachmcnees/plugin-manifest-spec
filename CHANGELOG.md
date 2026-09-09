@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1 (2026-09-09)
+
+- Documented what `download_url` means when it points at a web page versus
+  an installer file (new section 3.4). A page URL keeps a product
+  website-only: consumers show a link and never fetch anything. A file URL
+  allows direct in-app download. Website-only is the default and needs no
+  extra field; requested by a vendor who wanted the opt-out spelled out.
+- Example updated with one installer-file entry beside the page-link
+  entries. No format change; existing manifests are unaffected.
+
 ## 1.1.0 (2026-09-08)
 
 - New optional plugin field `lines`: the last released version of each older
