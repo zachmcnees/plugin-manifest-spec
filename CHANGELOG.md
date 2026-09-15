@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0 (2026-09-15)
+
+- New optional plugin fields `category` and `subtype`: what kind of plugin
+  a product is, in the vendor's own words, with an optional finer label.
+  Consumers map the category onto their own vocabulary, treat it as
+  vendor-declared truth above anything inferred from the binary or from
+  other users, and ignore words they do not recognise. Asked for by a
+  partner who wanted to set categories at the source (new section 3.5).
+- Schema and the single-vendor example updated. No change for existing
+  manifests.
+
 ## 1.1.1 (2026-09-09)
 
 - Documented what `download_url` means when it points at a web page versus

@@ -8,7 +8,9 @@
       "platform": "all",
       "download_url": "https://www.exampleaudio.com/superverb",
       "release_notes_url": "https://www.exampleaudio.com/superverb/changelog",
-      "release_notes": "Fixes preset browser crash on macOS 26."
+      "release_notes": "Fixes preset browser crash on macOS 26.",
+      "category": "Reverb",
+      "subtype": "Convolution"
     },
     {
       "name": "SuperComp",
@@ -22,7 +24,8 @@
           "version": "2.9.2",
           "download_url": "https://cdn.example.com/SuperComp_2.9.2_mac.dmg"
         }
-      }
+      },
+      "category": "Compressor"
     },
     {
       "name": "SuperComp",

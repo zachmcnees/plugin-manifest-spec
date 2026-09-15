@@ -1,6 +1,6 @@
 # Plugin Manifest Specification
 
-Version 1.0.0
+Version 1.2.0
 
 A plugin manifest is a JSON document, served over HTTPS, that states the
 current released versions of a vendor's audio plugins. Consumers (plugin
@@ -43,6 +43,8 @@ Unknown fields MUST be ignored by consumers.
 | `release_notes`     | string  | no       | Short inline prose about the release. Keep it to a sentence or two; link `release_notes_url` for the full changelog. |
 | `is_paid_upgrade`   | boolean | no       | `true` when moving to this version from the previous major is a paid purchase rather than a free update. Defaults to `false`. Consumers use this to label the update honestly instead of implying a free download. |
 | `lines`             | object  | no       | Older product generations you still support or that customers still run, keyed by generation (`"7"`, or a longer prefix like `"2.10"`). Each value is that generation's last released version (`"7.2.8"`) or an object with `version` and optional `download_url` / `windows_download_url` / `paid_upgrade`. See section 3.3. |
+| `category`          | string  | no       | What kind of plugin this is, in your own words: `"Reverb"`, `"Compressor"`, `"Synth"`, `"Channel strip"`. Consumers map it onto their own category vocabulary and treat it as vendor-declared truth, above anything they can read from the binary. Unrecognised words are ignored, never guessed at. See section 3.5. |
+| `subtype`           | string  | no       | A finer label shown beside the category: `"Convolution"`, `"Opto compressor"`, `"Drum machine"`. Free text, keep it short. Meaningful only with `category`. |
 
 Unknown fields MUST be ignored by consumers. The reference
 implementation also accepts `url` and `downloadPage` as legacy aliases
@@ -147,6 +149,40 @@ The first keeps SuperVerb website-only. The second allows in-app
 download of the macOS installer; publish a second entry with
 `"platform": "windows"` when the Windows file differs. The same rule
 applies to the `download_url` inside a `lines` entry.
+
+### 3.5 Category (`category`, `subtype`)
+
+Consumers that organise a user's plugins by type otherwise have to
+infer a category from the binary (a Pro Tools category flag, a VST3
+module file), from a curated list, or from other users' votes. Your
+own word is better than all of those, so a declared `category` is
+treated as vendor-declared truth and outranks every inferred signal.
+
+```json
+{
+  "name": "SuperVerb",
+  "version": "2.4.1",
+  "category": "Reverb",
+  "subtype": "Convolution"
+}
+```
+
+`category` is matched loosely: a consumer's own category names, common
+words for them (`"Compressor"`, `"Limiter"`, `"Amp sim"`, `"Noise
+reduction"`, `"Channel strip"`, `"Synth"`, `"Sampler"`, `"Drums"`), and
+the broader groups a consumer displays (`"EQ & Filter"`, `"Distortion &
+Amps"`, `"Instruments & MIDI"`) are all understood. A word the consumer
+does not recognise is ignored rather than guessed at, so a typo can
+never file a product under the wrong heading. One category per entry;
+pick the one users would look under first.
+
+`subtype` is free text shown as the finer label. Instrument subtypes
+consumers commonly recognise are `"Synth"`, `"Sampler"`, `"Drums"`,
+`"Keys"`, `"Orchestral"` and `"Guitar & Bass"`; anything else is shown
+as written.
+
+The reference implementation (PluginHub 2.0.5 and later) reads both
+fields; older consumers ignore them.
 
 ## 4. Serving requirements
 

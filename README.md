@@ -85,7 +85,7 @@ choice is yours per product (see [SPEC.md, section 3.4](SPEC.md#34-website-only-
 
 ## Versioning
 
-The spec follows semantic versioning; the current version is **1.0.0**
+The spec follows semantic versioning; the current version is **1.2.0**
 (see [CHANGELOG.md](CHANGELOG.md)). Consumers must ignore fields they
 don't recognize, so vendors can add extra data without breaking anyone,
 and new optional fields only ever arrive in minor versions.

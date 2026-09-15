@@ -119,6 +119,15 @@
               }
             ]
           }
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What kind of plugin this is, in the vendor's own words (Reverb, Compressor, Synth, Channel strip). Consumers map it onto their own vocabulary and treat it as vendor-declared truth; unrecognised words are ignored. See SPEC.md section 3.5."
+        },
+        "subtype": {
+          "type": "string",
+          "description": "A finer label shown beside the category (Convolution, Opto compressor, Drum machine). Free text; meaningful only with category."
         }
       },
       "additionalProperties": true
