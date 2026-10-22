@@ -1,6 +1,6 @@
 # Plugin Manifest Specification
 
-Version 1.2.0
+Version 1.3.0
 
 A plugin manifest is a JSON document, served over HTTPS, that states the
 current released versions of a vendor's audio plugins. Consumers (plugin
@@ -38,6 +38,7 @@ Unknown fields MUST be ignored by consumers.
 | `name`              | string  | yes      | Product name as users know it, e.g. `"SuperVerb"`. SHOULD match the product's installed bundle name on disk as closely as possible; that is what consumers pair against. Must be non-empty. |
 | `version`           | string  | yes      | The current released version, e.g. `"2.4.1"`. This is vendor-authored truth: publish exactly the version string your installers stamp into the product (on macOS, `CFBundleShortVersionString`). Must be non-empty. |
 | `platform`          | string  | no       | Which OS this entry describes: `"mac"`, `"windows"`, or `"all"`. Defaults to `"mac"` when omitted. Publish one entry per platform when versions differ; consumers filter to their own platform. (`"macos"` is accepted as an alias of `"mac"`.) |
+| `arch`              | string  | no       | CPU architecture of the installer this entry links to, for platforms that ship more than one: `"x64"`, `"x86"`, or `"arm64"`. Defaults to `"x64"` when omitted. Only meaningful with `"platform": "windows"`; publish one entry per architecture when the files differ. See section 3.6. |
 | `download_url`      | string  | no       | Where a user goes to get the update. A web page (your product or downloads page) keeps the user on your site: consumers show it as a link and never fetch anything. A direct installer file (`.dmg`, `.pkg`, `.zip`, `.exe`) additionally allows in-app download of that file. Strongly recommended either way; without it, consumers fall back to a generic vendor link. See section 3.4. |
 | `release_notes_url` | string  | no       | A page describing what changed in this version. |
 | `release_notes`     | string  | no       | Short inline prose about the release. Keep it to a sentence or two; link `release_notes_url` for the full changelog. |
@@ -184,6 +185,46 @@ as written.
 The reference implementation (PluginHub 2.0.5 and later) reads both
 fields; older consumers ignore them.
 
+### 3.6 Architecture (`arch`)
+
+Some vendors ship separate Windows installers for 32-bit and 64-bit
+hosts, and a few are starting to ship Windows-on-ARM builds. `platform`
+alone cannot tell those files apart, and a consumer that picked one by
+guessing from the file name could hand a user the wrong installer.
+
+`arch` names the CPU architecture of the file in `download_url`:
+`"x64"` (the default when omitted), `"x86"`, or `"arm64"`. Publish one
+entry per architecture, each with its own `download_url`; the `version`
+is normally the same on all of them. The field is only meaningful with
+`"platform": "windows"`; on macOS a single universal installer is the
+norm, and consumers ignore `arch` there.
+
+```json
+{
+  "name": "SuperVerb",
+  "version": "2.4.1",
+  "platform": "windows",
+  "arch": "x64",
+  "download_url": "https://downloads.exampleaudio.com/SuperVerb_2.4.1_Win64.exe"
+}
+```
+
+```json
+{
+  "name": "SuperVerb",
+  "version": "2.4.1",
+  "platform": "windows",
+  "arch": "x86",
+  "download_url": "https://downloads.exampleaudio.com/SuperVerb_2.4.1_Win32.exe"
+}
+```
+
+Consumers pick the entry that matches the machine they run on and MUST
+NOT fall back to a different architecture's file. When no entry matches
+(for example an `arm64` host and only `x64` published), the product is
+shown as website-only on that machine. A vendor who ships only a
+64-bit Windows installer needs no `arch` at all.
+
 ## 4. Serving requirements
 
 - The manifest MUST be reachable by a plain unauthenticated HTTPS GET.
@@ -203,6 +244,9 @@ fields; older consumers ignore them.
 
 - Filter plugin entries to your own platform, treating missing
   `platform` as `"mac"` and `"all"` as matching every platform.
+- Among entries for your platform, pick the one whose `arch` matches
+  the machine (missing `arch` means `"x64"`); never substitute another
+  architecture's installer.
 - Skip entries missing `name` or `version` rather than failing the
   whole document.
 - Ignore unknown fields at every level.

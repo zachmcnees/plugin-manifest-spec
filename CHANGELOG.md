@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 (2026-10-22)
+
+- New optional plugin field `arch`: the CPU architecture of the installer
+  an entry links to (`x64`, `x86`, `arm64`; missing means `x64`). Vendors
+  who ship separate 32-bit and 64-bit Windows installers publish one
+  `windows` entry per architecture instead of choosing one; consumers pick
+  the file that matches the machine and never substitute another
+  architecture's installer (new section 3.6, consumer rule in section 5).
+  Asked for by a partner with split Windows installers. Schema updated;
+  no change for existing manifests.
+
 ## 1.2.0 (2026-09-15)
 
 - New optional plugin fields `category` and `subtype`: what kind of plugin

@@ -69,6 +69,15 @@
           ],
           "description": "OS this entry describes; defaults to mac when omitted"
         },
+        "arch": {
+          "type": "string",
+          "enum": [
+            "x64",
+            "x86",
+            "arm64"
+          ],
+          "description": "CPU architecture of the installer in download_url, for platforms that ship more than one; defaults to x64 when omitted. Meaningful with platform windows only. See SPEC.md section 3.6."
+        },
         "download_url": {
           "type": "string",
           "description": "Where a user gets the update. A web page keeps the product website-only (consumers show a link, never fetch). A direct installer file (.dmg, .pkg, .zip, .exe) additionally allows in-app download. See SPEC.md section 3.4."
